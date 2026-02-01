@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Room Expense Tracker - JIBAN SANAJ BILSON ELYAS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#28a745">
+<link rel="manifest" href="/manifest.json">
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Daily Room Expenses Tracker</h1>
+        
+        <div class="card p-4 mb-4">
+            <h3>Add New Expense</h3>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-3">{{ form.person(class="form-select") }}</div>
+                    <div class="col-md-4">{{ form.product(class="form-control", placeholder="e.g. Doodh") }}</div>
+                    <div class="col-md-3">{{ form.price(class="form-control", placeholder="50") }} <small>₹</small></div>
+                    <div class="col-md-2">{{ form.submit(class="btn btn-success w-100") }}</div>
+                </div>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-info">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <div class="col-md-6">
+                <h4>Daily Total ₹</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark"><tr><th>Date</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            {% for d, total in daily_totals.items() %}
+                            <tr><td>{{ d.strftime('%d/%m/%Y') }}</td><td class="fw-bold text-success">₹{{ "%.0f"|format(total) }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h4>Per Person Total ₹</h4>
+                <ul class="list-group">
+                    {% for p, total in person_totals.items() %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ p }}</span>
+                        <span class="fw-bold text-primary">₹{{ "%.0f"|format(total) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <h4 class="mt-5">All Entries</h4>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead class="table-info"><tr><th>Person</th><th>Item</th><th>₹</th><th>Date</th><th>Delete</th></tr></thead>
+                <tbody>
+                    {% for exp in expenses %}
+                    <tr>
+                        <td class="fw-bold">{{ exp.person }}</td>
+                        <td>{{ exp.product }}</td>
+                        <td class="text-success fw-bold">₹{{ "%.0f"|format(exp.price) }}</td>
+                        <td>{{ exp.exp_date.strftime('%d/%m/%Y') }}</td>
+                        <td><a href="{{ url_for('delete', id=exp.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('{{ exp.person }} ka {{ exp.product }} delete kare?')">X</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
